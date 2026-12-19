@@ -1,5 +1,9 @@
 # ReplicateTable
 
+**Interactive demo** · [Compare equal weights for readings and replicates](https://loaff123.github.io/ReplicateTable/)
+
+**交互演示** · [比较按读数或按重复实验等权计算的结果](https://loaff123.github.io/ReplicateTable/#zh)
+
 Make the row grain and reduction order of an eager `xarray.Dataset` explicit, then preserve a source-bound plan, typed results, intermediate support counts, an HTML report and a row explanation.
 
 **Experimental release candidate. Ordinary hosted-runner and final distribution qualification are pending.** The primary workflow is the Python eager-memory compute/report/explain API. It does not require the bundle backend's exact Linux kernel. Atomic bundle IO is a separate, optional, compatibility-limited experiment. Native NetCDF/HDF5 file APIs and the file-command CLI are not implemented.
