@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReplicateTable · How can 15 and 20 both be right?</title>
+<meta name="description" content="Start with three readings of 10 and one of 30. Give each reading equal weight, then give each replicate equal weight.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%229%22%20fill%3D%22%23113645%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2396edce%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%208h5v5H8zm8%200h5v5h-5zm8%200h5v5h-5zm-16%208h5v5H8zm0%2011h21%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<style>
+:root{--night:#113645;--accent:#006759;--pale:#dff3e9;--shine:#96edce}
+
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f6f6f1;--paper:#fffffd;--line:#d7ddda;--ink:#172f39;--muted:#506470;--warn:#a63e22;--amber:#ffdf8b;--hot:#ffd6b8;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif}
+header,main,footer{width:min(1040px,92%);margin:auto}
+header,nav,.brand,footer,.line,.row,.top,.options,.controls,.stats,.tag{display:flex;align-items:center}
+header,footer,.line,.row,.top,.stats{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:730;letter-spacing:-.7px;font-size:21px;gap:10px}
+.brand svg{width:35px;height:35px;flex:none}
+a{color:var(--accent);font-weight:610;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--ink)}
+button,a{touch-action:manipulation}
+button{border:1px solid #becac7;border-radius:7px;background:var(--paper);color:inherit;cursor:pointer;font:inherit;font-weight:620;padding:8px 13px;font-size:14px}
+button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--accent)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cc6500;outline-offset:3px}
+nav{gap:19px;font-size:14px}nav a{text-decoration:none}
+.top{margin-top:28px;gap:6px}
+#mark,.label,.eyebrow{font:600 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--accent)}
+#reset{font-size:14px;background:none;border:none;display:flex;align-items:center;gap:8px;color:var(--accent);padding:5px 7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.45vw,55px);line-height:1.13;letter-spacing:-.05em;margin:6px 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.35;letter-spacing:-.03em}h3{font-size:16px}
+:lang(zh-CN) h1{letter-spacing:-.028em;line-height:1.3}
+#desc{font-size:17px;color:var(--muted);max-width:780px;margin-bottom:22px;text-wrap:pretty}
+code,.mono,.number{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row,.line,.controls,.options{gap:9px;flex-wrap:wrap}
+.controls{margin-bottom:18px;gap:12px 28px}
+.label,.eyebrow{color:var(--muted);margin-bottom:6px}
+.tag{gap:5px;font-size:13px;font-weight:600;background:var(--pale);color:var(--accent);display:inline-flex;border-radius:5px;padding:4px 9px;line-height:1.45}
+.warm{color:var(--warn);background:#ffebdb}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{padding:23px;border-radius:13px;border:1px solid var(--line);background:var(--paper);min-width:0}
+.dark{color:#f6faf8;background-color:var(--night);background-image:radial-gradient(#ffffff18 1px,transparent 1px);background-size:17px 17px;border-color:var(--night)}
+.dark .eyebrow,.dark .label{color:#c1d9d9}
+.stats{gap:18px;align-items:flex-start}
+.stats>div{min-width:0}
+.stats span,.muted{color:var(--muted);font-size:14px}
+.stats strong{font:650 clamp(27px,3vw,35px)/1.2 var(--mono);display:block;letter-spacing:-.055em;margin-top:4px}
+.dark .stats span,.dark .muted{color:#c9dce0}
+.dark strong{color:var(--shine)}
+.note{padding:16px 19px;border-left:4px solid var(--accent);background:var(--pale);margin-top:16px;border-radius:0 8px 8px 0}
+.note>div,.body{font-size:15px;margin-top:5px}
+.note.warn{background:#ffebdb;border-color:var(--warn)}
+.note.warn strong{color:var(--warn)}
+.line{padding:9px 0;font-size:15px}
+.line+.line{border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:10px 8px}
+th{font-weight:600;font-size:14px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child>*{border-bottom:none}
+summary{font-size:14px;cursor:pointer;font-weight:620}
+footer{gap:12px 18px;flex-wrap:wrap;border-top:1px solid var(--line);padding:20px 0 36px;margin-top:24px;color:var(--muted);font-size:14px}
+footer p{max-width:640px}
+footer nav{flex-wrap:wrap;gap:5px 16px}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:13px}.card{padding:19px}.controls{gap:12px}.stats{gap:9px}}
+@media(max-width:550px){
+ header{padding:13px 0}.brand{font-size:18px;gap:6px}.brand svg{width:28px;height:28px}
+ nav{gap:11px;font-size:13px}nav button{font-size:13px;padding:6px 9px}
+ .top{margin-top:16px}h1{font-size:30px}h2{font-size:19px}
+ #desc{font-size:15px;margin-bottom:16px}#mark,.label,.eyebrow{font-size:11px;letter-spacing:.06em}
+ .group,.options{width:100%}.options{gap:5px}.options button{padding:8px 5px;font-size:13px;flex:1}
+ .card{padding:14px}.line,.body,.note>div{font-size:14px}.note{padding:13px 14px;font-size:15px}
+ .stats strong{font-size:25px}.stats span,.muted{font-size:13px}
+ th,td{font-size:13px;padding:8px 4px}.tag{font-size:12px;padding:3px 6px}
+}
+@media(max-width:360px){.brand{font-size:16px}nav{gap:8px}.brand svg{width:24px;height:24px}nav button{padding:6px}h1{font-size:27px}.card{padding:11px}}
+
+.sample{display:grid;align-items:center;grid-template-columns:1fr 1fr 1fr 1fr 1fr;text-align:center;gap:7px;margin-top:9px}
+.sample span{background:#c7efdf;color:#005c51;border-radius:7px;padding:14px 0;font:600 19px var(--mono)}
+.sample:nth-of-type(4) span{background:#ffe4ae;color:#794310}
+.sample span.blank{color:#697578;background:repeating-linear-gradient(135deg,#f2f2f0 0 4px,#e6e9e6 4px 6px)}
+.sample.header span{color:var(--muted);font:14px var(--mono);background:none;padding:9px 0 0}
+.sample strong,.sample b{font:600 15px var(--mono)}
+.sample b{text-align:center}.muted{margin:12px 0 18px}.dark .muted{margin-bottom:0}
+.weight,.weights{display:flex;align-items:center;justify-content:space-between;text-align:center}
+.weight{border-radius:7px;overflow:hidden;font:600 14px var(--mono)}
+.weight span{padding:10px 0;background:#00675c;color:white}.weight span+span{background:#ffdc94;color:#633804}
+.weights{font-size:14px;margin-top:5px}
+.answer{font:650 clamp(60px,7vw,91px)/1.12 var(--mono);letter-spacing:-.07em;display:block}
+.math{display:block;color:var(--amber);font-size:17px;margin-top:12px}
+@media(max-width:550px){.sample{gap:5px}.sample.header span{font-size:12px}.sample span{font-size:16px}.sample strong{font-size:13px}.math{font-size:15px}}
+
+</style>
+</head>
+<body>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><rect width="36" height="36" rx="9" fill="#113645"/><g fill="none" stroke="#96edce" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 8h5v5H8zm8 0h5v5h-5zm8 0h5v5h-5zm-16 8h5v5H8zm0 11h21"/></g></svg>ReplicateTable</div>
+<nav><a href="https://github.com/loaff123/ReplicateTable">GitHub ↗</a><button id="lang">简体中文</button></nav></header>
+<main><div class="top"><span id="mark">xarray / reduction order</span><button id="reset">Reset</button></div>
+<h1 id="heading">How can 15 and 20 both be right?</h1>
+<p id="desc">Start with three readings of 10 and one of 30. Give each reading equal weight, then give each replicate equal weight.</p>
+<noscript>Enable JavaScript for this interactive example. 请启用 JavaScript 查看交互示例。</noscript>
+<div id="demo"></div>
+</main>
+<footer><p id="legal">The repository has one observed sample in group 1. Adding copies of its value is a what-if exercise. The page computes means without running xarray.</p><nav><a id="source" href="https://github.com/loaff123/ReplicateTable/blob/main/examples/eager_memory.py">View example ↗</a><a id="read" href="https://github.com/loaff123/ReplicateTable#readme">Read the method ↗</a></nav></footer>
+<script>
+function shell(app,options){
+ 'use strict';
+ const el=s=>document.getElementById(s);
+ let zh=location.hash==='#zh',state={...options.start};
+ const t=(a,b)=>zh?b:a;
+ const text=(id,v)=>el(id).textContent=v;
+ const num=n=>String(Number(n.toFixed(3)));
+ const tag=(body,cl='')=>`<span class="tag ${cl}">${body}</span>`;
+ const group=(key,items,label)=>`<div class="group" role="group" aria-label="${label}"><div class="label">${label}</div><div class="options">${items.map(([v,name])=>`<button id="${key}-${v}" data-key="${key}" data-value="${v}" aria-pressed="${state[key]===v}">${name}</button>`).join('')}</div></div>`;
+ const stat=(label,value,id='')=>`<div><span>${label}</span><strong id="${id||'field'+label.replace(/\s/g,'-')}">${value}</strong></div>`;
+ const line=(a,b)=>`<div class="line"><span>${a}</span><span>${b}</span></div>`;
+ const note=(a,b,cl='')=>`<div class="note ${cl}"><strong>${a}</strong><div>${b}</div></div>`;
+ function render(){
+  const focus=document.activeElement?.id;
+  document.documentElement.lang=zh?'zh-CN':'en';
+  text('lang',t('简体中文','English'));el('lang').lang=t('zh-CN','en');
+  text('reset',t('Reset','重置'));
+  text('heading',t(...options.heading));text('desc',t(...options.desc));
+  text('source',t('View example ↗','查看样例 ↗'));text('read',t('Read the method ↗','方法说明 ↗'));
+  text('legal',t(...options.legal));text('mark',t(...options.mark));
+  document.title=options.name+' · '+t(...options.heading);
+  const out=app(state,{t,num,tag,group,stat,line,note},options.data);
+  el('demo').innerHTML=out;
+  if(focus)el(focus)?.focus({preventScroll:true});
+ }
+ el('demo').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-key]');
+  if(!b)return;
+  state[b.dataset.key]=b.dataset.value;
+  render();
+  if(document.activeElement===document.body)el(b.id)?.focus({preventScroll:true});
+ });
+ el('reset').onclick=()=>{state={...options.start};render()};
+ el('lang').onclick=()=>{location.hash=t('zh','en')};
+ window.addEventListener('hashchange',()=>{zh=location.hash==='#zh';render()});
+ render();
+}
+function replicate(s,{t,group,stat,tag,note,num}){
+ const a=s.experiment==='a'?10:110,b=a+20,count=Number(s.count),pooled=(3*a+count*b)/(3+count),equal=(a+b)/2,equalMode=s.mode==='equal';
+ const w=equalMode?.5:3/(3+count);
+ const cell=(v,i)=>`<span class="${v===null?'blank':''}">${v??'—'}</span>`;
+ const row=(name,x,n)=>`<div class="sample"><b>${name}</b>${[1,2,3].map(i=>cell(i<=n?x:null,i)).join('')}<strong>${n} / 3</strong></div>`;
+ const controls=group('experiment',[['a','a'],['b','b']],t('Experiment','实验'))+group('count',[['1','1'],['2','2'],['3','3']],t('Samples in replicate 1','重复组 1 样本数'));
+ const method=group('mode',[['pooled',t('Pool samples','按样本平均')],['equal',t('Equal replicates','按重复组平均')]],t('Weighting','赋权方式'));
+ const equation=equalMode?`(${a} + ${b}) ÷ 2 = ${equal}`:`(3 × ${a} + ${count} × ${b}) ÷ ${3+count} = ${num(pooled)}`;
+ const bar=`<div class="weight"><span style="flex:${w}">${num(w*100)}%</span><span style="flex:${1-w}">${num((1-w)*100)}%</span></div>`;
+ return `<div class="controls">${method}${controls}</div>
+ <div class="grid">
+ <section class="card"><div class="row"><h2>${t('Observed samples','样本记录')}</h2>${tag(count===1?t('Original','原始样例'):t('Variation','模拟变体'))}</div>
+ <div class="sample header"><span>${t('Group','重复组')}</span><span>S0</span><span>S1</span><span>S2</span><span>${t('Count','计数')}</span></div>
+ ${row('0',a,3)}${row('1',b,count)}
+ <p class="muted">${t('Dashes are missing observations and are skipped.','短横线表示缺失观测，不参与均值计算。')}</p>
+ <div class="label">${t('Share of the final mean','最终均值中各组权重')}</div>${bar}
+ <div class="weights"><span>${t('Group 0','重复组 0')}</span><span>${t('Group 1','重复组 1')}</span></div></section>
+ <section aria-live="polite"><div class="card dark">
+ <div class="eyebrow">${equalMode?t('Mean of replicate means','对各组均值求平均'):t('Mean of all observations','对全部样本求平均')}</div>
+ <strong class="answer" id="answer">${num(equalMode?equal:pooled)}</strong>
+ <code class="math">${equation}</code><div class="muted">${equalMode?t(`First calculate two group means, ${a} and ${b}. Each contributes half.`,`先计算两组各自的均值 ${a} 和 ${b}，再各取一半。`):t(`Each observation contributes 1/${3+count}. Group 0 supplies three observations.`,`每个观测的权重为 1/${3+count}，重复组 0 提供了三个观测。`)}</div>
+ </div>
+ ${note(t('Difference between the two means','两种均值之差')+' · '+num(equal-pooled),count===3?t('The sample counts agree. Pooling and averaging replicate means give the same result.','样本数量相同。两种赋权方式得到相同结果。'):t('Group 1 has fewer samples but a larger mean. Equal group weights give it more influence.','重复组 1 样本较少，但均值较大。给两组相同的权重会提高它的影响。'))}</section>
+ </div>`;
+}
+shell(replicate,{
+  "name": "ReplicateTable",
+  "mark": [
+    "xarray / reduction order",
+    "xarray · 聚合顺序"
+  ],
+  "heading": [
+    "How can 15 and 20 both be right?",
+    "为什么 15 和 20 都对？"
+  ],
+  "desc": [
+    "Start with three readings of 10 and one of 30. Give each reading equal weight, then give each replicate equal weight.",
+    "从三个 10 和一个 30 开始。先给每个样本相同的权重，再给每个重复组相同的权重。"
+  ],
+  "source": "examples/eager_memory.py",
+  "icon": "<path d=\"M8 8h5v5H8zm8 0h5v5h-5zm8 0h5v5h-5zm-16 8h5v5H8zm0 11h21\"/>",
+  "colors": [
+    "#113645",
+    "#006759",
+    "#dff3e9",
+    "#96edce"
+  ],
+  "start": {
+    "experiment": "a",
+    "count": "1",
+    "mode": "pooled"
+  },
+  "legal": [
+    "The repository has one observed sample in group 1. Adding copies of its value is a what-if exercise. The page computes means without running xarray.",
+    "仓库示例中重复组 1 只有一个观测。添加相同数值是模拟推演。页面直接计算均值，不运行 xarray。"
+  ]
+});
+</script>
+</body></html>
